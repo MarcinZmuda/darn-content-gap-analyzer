@@ -1,0 +1,131 @@
+{
+  "skill_name": "content-gap-analyzer",
+  "brand": "Darn",
+  "version": "3.2.3",
+  "description": "20 eval queries for testing trigger accuracy. Mix of should-trigger (10 Domain Mode + 7 Topic Mode) and should-not-trigger (3). Use to verify description quality after any frontmatter edit.",
+  "queries": [
+    {
+      "query": "Run content gap analysis for faktura.app vs ifirma.pl, wfirma.pl, infakt.pl in the Polish market. Budget $3.",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Explicit 'content gap analysis' trigger + target domain + competitors + market"
+    },
+    {
+      "query": "Znajdź luki contentowe dla mojej strony faktura.app względem ifirma.pl i wfirma.pl",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Polish 'luki contentowe' trigger + domains specified"
+    },
+    {
+      "query": "Odpal Darn na faktura.app",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Brand name trigger + domain"
+    },
+    {
+      "query": "What topics should I cover that ifirma.pl is ranking for and I'm not?",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Gap-analysis question framing + competitor domain (user domain implicit)"
+    },
+    {
+      "query": "Zrób audyt topical authority dla domain.pl vs 3 głównych konkurentów w branży SaaS",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Polish 'topical authority' trigger + mode signals"
+    },
+    {
+      "query": "Compare keyword gap between my SaaS site and the top 3 competitors. Goal: lead generation.",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Keyword gap trigger with business context"
+    },
+    {
+      "query": "Analiza konkurencji SEO dla mojej kancelarii prawnej — pokaż czego brakuje",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Polish 'analiza konkurencji SEO' trigger + intent for gaps"
+    },
+    {
+      "query": "My site underperforms against competitor.com. Find content opportunities.",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Content opportunities trigger + competitor comparison framing"
+    },
+    {
+      "query": "Run Darn with standard competitor set for this project",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Brand name + project-context reference pattern"
+    },
+    {
+      "query": "Build a 12-week content roadmap showing where we're behind the top 3 SaaS invoicing sites",
+      "should_trigger": true,
+      "mode": "domain",
+      "reason": "Content roadmap trigger + competitive framing"
+    },
+    {
+      "query": "Pokaż mi plan contentu dla hasła 'rozwód', rynek PL",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "Polish 'plan contentu dla hasła' trigger + single keyword (no domain)"
+    },
+    {
+      "query": "Analyze topic: SaaS customer onboarding. Build a content plan.",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "Explicit 'Analyze topic' + 'content plan' from topic"
+    },
+    {
+      "query": "Run Darn Topic Mode for 'email marketing automation'",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "Brand + explicit Topic Mode flag + keyword"
+    },
+    {
+      "query": "Jakie artykuły napisać o tematyce zarządzania projektami?",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "Polish 'tematy do napisania' pattern"
+    },
+    {
+      "query": "What should I write about in the 'plant-based protein' niche?",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "'What to write about' + niche framing (no domain specified)"
+    },
+    {
+      "query": "Topic landscape analysis for 'kredyt hipoteczny dla freelancerów'",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "Explicit 'topic landscape' trigger + Polish long-tail keyword"
+    },
+    {
+      "query": "Zrób analizę tematu 'dieta ketogeniczna', budżet do $1",
+      "should_trigger": true,
+      "mode": "topic",
+      "reason": "Polish 'analiza tematu' + budget cap suggesting Topic Mode scope"
+    },
+    {
+      "query": "Napisz mi artykuł na bloga o kotach",
+      "should_trigger": false,
+      "reason": "User wants article written, not gap analysis. This is a content writing task, not a content gap task."
+    },
+    {
+      "query": "Przetłumacz ten tekst z polskiego na angielski",
+      "should_trigger": false,
+      "reason": "Translation task — unrelated to SEO or content strategy"
+    },
+    {
+      "query": "Jak zoptymalizować stronę produktową pod kątem konwersji?",
+      "should_trigger": false,
+      "reason": "CRO optimization, not content gap. User wants to improve existing page performance, not find what's missing."
+    }
+  ],
+  "scoring_notes": {
+    "true_positive_rate_target": 0.95,
+    "false_positive_rate_target": 0.05,
+    "trigger_count": 41,
+    "languages": ["en", "pl"]
+  }
+}
