@@ -10,7 +10,7 @@ In addition, **Funnel Stage gap** is treated as an orthogonal axis — see `funn
 
 **Definition:** Specific search queries competitors rank for in top 10, target does not rank for in top 20.
 
-**DataForSEO detection:** `dataforseo_labs_google_domain_intersection_live` with `intersections: false` in gap mode, where **target1 = competitor** (has rankings) and **target2 = your domain** (where we look for gaps). Filter on `first_domain_serp_element.rank_group <= 10`. See `endpoints.md` Phase 2 for exact parameters and the critical semantic note.
+**DataForSEO detection:** `dataforseo_labs_google_domain_intersection` with `intersections: false` in gap mode, where **target1 = competitor** (has rankings) and **target2 = your domain** (where we look for gaps). Filter on `first_domain_serp_element.rank_group <= 10`. See `endpoints.md` Phase 2 for exact parameters and the critical semantic note.
 
 **Sub-types:**
 - **Total miss** — competitor ranks top 10, your domain absent from SERP (default output of gap mode)
@@ -28,7 +28,7 @@ In addition, **Funnel Stage gap** is treated as an orthogonal axis — see `funn
 **DataForSEO detection:**
 - Run Domain Intersection across multiple seed variations of the topic
 - 10+ related keywords all showing competitor ranking while target doesn't = cluster gap
-- `dataforseo_labs_google_related_keywords_live` to map full topical neighborhood
+- `dataforseo_labs_google_related_keywords` to map full topical neighborhood
 - Supplementary check: `site:competitor.com "subtopic"` via Google (5+ pages = cluster coverage)
 
 **Why it matters in 2026:**
@@ -96,7 +96,7 @@ In addition, **Funnel Stage gap** is treated as an orthogonal axis — see `funn
 **Definition:** Competitors appear in AI-powered search surfaces (Google AI Overview, ChatGPT, Perplexity, Gemini, Claude); target doesn't.
 
 **DataForSEO detection:**
-- `serp_google_organic_live_advanced` with `depth >= 20` captures AIO presence
+- `serp_organic_live_advanced` with `depth >= 20` captures AIO presence
 - Look for items where `type == "ai_overview"`
 - The `references[]` array inside AIO item lists cited domains
 - If target NOT in `references[]` but competitor IS — AI visibility gap confirmed

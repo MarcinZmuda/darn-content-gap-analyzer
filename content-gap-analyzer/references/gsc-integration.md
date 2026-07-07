@@ -62,14 +62,19 @@ gsc.search_analytics(
 )
 ```
 
-Then cross-matches with gap keywords from Phase D2:
+Then cross-matches with gap keywords from Phase D2. **This table is the single source of truth for GSC thresholds — both modes (D2.5 and T2.5) use it:**
 
-- Gap keyword not in GSC → truly new opportunity → stays in gap list
-- Gap keyword in GSC at position 1-10 → **false positive**, already ranking → demote or drop from gap list
-- Gap keyword in GSC at position 11-50 → **refresh candidate**, flag as "refresh existing page: [URL]"
-- Gap keyword in GSC at position 51-100 → weak signal, recategorize as "refresh with major rework"
+| GSC result | Label | Action |
+|---|---|---|
+| Not in GSC | `new_topic` | Stays in gap list / plan — write new article |
+| Position 1-10 AND impressions ≥ 100 | `already_ranking` | **Drop** (false positive — DataForSEO's database lags) |
+| Position 11-50 | `refresh` | Keep, flag "update existing: [URL]" |
+| Position 51-100 | `weak_presence` | Keep, flag "major rework needed" |
+| In GSC but impressions < 100 | `marginal` | Treat as normal new topic (too weak to count as "ranking") |
 
-Output: gap list is split into 3 buckets (New / Refresh / Already Ranking). Refresh bucket includes the actual URL currently ranking, so user can go update it directly.
+The `impressions ≥ 100` qualifier matters: a position-8 query with 12 impressions is not "already ranking" — dropping it would discard a real opportunity.
+
+Output: gap list enriched with 5-way labels (in practice 4 roadmap buckets — `marginal` folds into `new_topic`). Refresh bucket includes the actual URL currently ranking, so user can go update it directly.
 
 ### Phase T2.5 (Topic Mode — after keyword extraction)
 
@@ -87,11 +92,7 @@ gsc.search_analytics(
 )
 ```
 
-For each keyword in the filtered universe, check if user ranks for it:
-- Not in GSC → label "new_topic"
-- In GSC at position 1-10 with impressions ≥ 100 → label "already_ranking" → drop from roadmap
-- In GSC at position 11-50 → label "refresh" → include in Tier 1/2 but with "update existing: [URL]" note
-- In GSC at position 51-100 → label "weak_presence" → include with "significant rework needed" note
+For each keyword in the filtered universe, check if user ranks for it — using the same threshold table as Phase D2.5 above (`new_topic` / `already_ranking` / `refresh` / `weak_presence` / `marginal`).
 
 Final content plan has 4 buckets:
 - **Write new** (most roadmap items)

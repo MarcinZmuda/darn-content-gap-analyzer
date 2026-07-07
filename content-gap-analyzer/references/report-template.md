@@ -111,7 +111,7 @@ Concrete week-by-week schedule for the next 12 weeks:
 
 ### Section 8 — Easy wins detail
 
-Existing target pages ranking 11–30 for commercial keywords. Pulled from `dataforseo_labs_google_ranked_keywords_live` with position 11–30 filter.
+Existing target pages ranking 11–30 for commercial keywords. Pulled from `dataforseo_labs_google_ranked_keywords` with position 11–30 filter.
 
 For each:
 - **Page URL:** [target URL]

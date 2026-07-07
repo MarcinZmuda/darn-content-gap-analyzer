@@ -10,7 +10,7 @@ Bad competitor selection kills the whole analysis. The user's business competito
 
 ## Discovery via DataForSEO
 
-Use `dataforseo_labs_google_competitors_domain_live`:
+Use `dataforseo_labs_google_competitors_domain`:
 
 ```
 target: target_domain

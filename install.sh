@@ -2,15 +2,19 @@
 # Darn — Content Gap Analyzer install script
 # https://github.com/MarcinZmuda/darn-content-gap-analyzer
 
-set -e
+set -euo pipefail
 
 SKILL_NAME="content-gap-analyzer"
+FORCE=0
+if [ "${1:-}" = "-y" ] || [ "${1:-}" = "--force" ]; then
+  FORCE=1
+fi
 SKILL_DIR="${HOME}/.claude/skills/${SKILL_NAME}"
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/${SKILL_NAME}"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  Darn — Content Gap Analyzer installer"
-echo "  v3.2.3 (Initial release)"
+echo "  v3.3.0"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
@@ -28,12 +32,20 @@ fi
 
 # Existing install check
 if [ -d "$SKILL_DIR" ]; then
-  echo "⚠️  Existing installation found at $SKILL_DIR"
-  read -p "   Overwrite? (y/n) " -n 1 -r
-  echo ""
-  if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    echo "   Aborted. No changes made."
-    exit 0
+  if [ "$FORCE" = "1" ]; then
+    echo "⚠️  Existing installation found — overwriting (--force)"
+  elif [ -t 0 ]; then
+    echo "⚠️  Existing installation found at $SKILL_DIR"
+    read -p "   Overwrite? (y/n) " -n 1 -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+      echo "   Aborted. No changes made."
+      exit 0
+    fi
+  else
+    echo "❌ Existing installation found and no TTY for confirmation."
+    echo "   Re-run with -y / --force to overwrite: bash install.sh -y"
+    exit 1
   fi
   rm -rf "$SKILL_DIR"
 fi

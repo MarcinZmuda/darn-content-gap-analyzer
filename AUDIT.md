@@ -4,6 +4,8 @@ Data audytu: 2026-07-07. Zakres: cały kod repozytorium — SKILL.md, 17 plików
 
 Legenda priorytetów: 🔴 krytyczne (psuje działanie lub wprowadza użytkownika w błąd) · 🟠 istotne (niespójność, która zmienia wynik analizy) · 🟡 drobne · 🔵 optymalizacja/rozwój.
 
+> **Status (2026-07-07, v3.3.0):** pozycje 1–10 z sekcji 9 zostały wdrożone w tej samej gałęzi — patrz `CHANGELOG.md` → `[3.3.0]`. Otwarte pozostają: runner do evali (pkt 7.4), eval przypadków mixed-mode (7.5), progi Demand per rynek (7.6), krok seasonality (7.7), historyczne wpisy CHANGELOG sprzed 3.2.3 (7.9 — dodano jedynie notę).
+
 ---
 
 ## 1. Podsumowanie wykonawcze

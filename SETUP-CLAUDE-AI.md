@@ -72,8 +72,10 @@ export default {
     const token = btoa(`${env.DFS_LOGIN}:${env.DFS_PASSWORD}`);
 
     // Forward to DataForSEO MCP
+    // (root path "/" must not become a trailing slash on the target URL)
     const url = new URL(request.url);
-    const targetUrl = `https://mcp.dataforseo.com/http${url.pathname}${url.search}`;
+    const path = url.pathname === '/' ? '' : url.pathname;
+    const targetUrl = `https://mcp.dataforseo.com/http${path}${url.search}`;
 
     const newHeaders = new Headers(request.headers);
     newHeaders.set('Authorization', `Basic ${token}`);
@@ -156,7 +158,7 @@ If fail:
 2. Click **+** (bottom-left) → **Connectors** → toggle on **DataForSEO**
 3. Ask Claude: *"Check if DataForSEO is connected and list 3 available tools."*
 
-Claude should confirm and list tools like `dataforseo_labs_google_domain_intersection_live`, `serp_google_organic_live_advanced`.
+Claude should confirm and list tools like `dataforseo_labs_google_domain_intersection`, `serp_organic_live_advanced`.
 
 ## Security notes
 
@@ -168,9 +170,18 @@ Claude should confirm and list tools like `dataforseo_labs_google_domain_interse
 
 Optional hardening (not required for personal use):
 
-- Add a secret token check in the Worker code (require a header like `X-Proxy-Secret: <random>` from the client)
+- **Secret path segment** — Claude.ai custom connectors can't send custom headers, so a header check would break the integration. Instead, put a random secret in the connector URL path and verify it in the Worker:
+  1. Register the connector URL as `https://dfs-proxy.YOUR-SUBDOMAIN.workers.dev/s3cr3t-r4ndom-str1ng`
+  2. At the top of `fetch()`, after the OPTIONS block, add:
+     ```javascript
+     const SECRET = '/s3cr3t-r4ndom-str1ng';
+     if (!new URL(request.url).pathname.startsWith(SECRET)) {
+       return new Response('Not found', { status: 404 });
+     }
+     ```
+  3. Strip the secret before forwarding: `const path = url.pathname.slice(SECRET.length) || '';` (replaces the `path` line in the base code)
 - Rotate DataForSEO password monthly
-- Set daily spending limit in DataForSEO dashboard
+- **Set daily spending limit in DataForSEO dashboard** — do this regardless of other hardening; it caps the damage from any leak
 
 ## Troubleshooting: "No approval received" errors in Claude.ai
 

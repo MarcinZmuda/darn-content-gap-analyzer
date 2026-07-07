@@ -6,7 +6,9 @@ If DataForSEO MCP isn't connected, these curl / Python / Make templates let user
 
 DataForSEO uses HTTP Basic Auth with API credentials (NOT dashboard login).
 
-- **curl:** `-u login:password`
+**Credential hygiene:** don't type the password literally into commands — it lands in shell history. Export once per session (`export DFS_LOGIN=... DFS_PASSWORD=...`) and reference the variables, or use `~/.netrc`.
+
+- **curl:** `-u "$DFS_LOGIN:$DFS_PASSWORD"`
 - **Python:** `requests.auth.HTTPBasicAuth`
 - **Make.com:** built-in Basic Auth on HTTP module
 - **n8n:** credential type "Basic Auth"
@@ -19,7 +21,7 @@ DataForSEO uses HTTP Basic Auth with API credentials (NOT dashboard login).
 
 ```bash
 curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/competitors_domain/live" \
-  -u login:password \
+  -u "$DFS_LOGIN:$DFS_PASSWORD" \
   -H "Content-Type: application/json" \
   -d '[{
     "target": "example.pl",
@@ -37,7 +39,7 @@ curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/competitors_d
 # NOTE: In gap mode (intersections:false), target1 ranks and target2 doesn't.
 # Put YOUR competitor as target1, YOUR domain as target2.
 curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/domain_intersection/live" \
-  -u login:password \
+  -u "$DFS_LOGIN:$DFS_PASSWORD" \
   -H "Content-Type: application/json" \
   -d '[{
     "target1": "competitor.pl",
@@ -58,7 +60,7 @@ curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/domain_inters
 
 ```bash
 curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/keyword_suggestions/live" \
-  -u login:password \
+  -u "$DFS_LOGIN:$DFS_PASSWORD" \
   -H "Content-Type: application/json" \
   -d '[{
     "keyword": "head term",
@@ -75,7 +77,7 @@ curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/keyword_sugge
 
 ```bash
 curl -X POST "https://api.dataforseo.com/v3/serp/google/organic/live/advanced" \
-  -u login:password \
+  -u "$DFS_LOGIN:$DFS_PASSWORD" \
   -H "Content-Type: application/json" \
   -d '[{
     "keyword": "head term",
@@ -91,7 +93,7 @@ curl -X POST "https://api.dataforseo.com/v3/serp/google/organic/live/advanced" \
 
 ```bash
 curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/bulk_keyword_difficulty/live" \
-  -u login:password \
+  -u "$DFS_LOGIN:$DFS_PASSWORD" \
   -H "Content-Type: application/json" \
   -d '[{
     "keywords": ["kw1", "kw2", "kw3"],
@@ -105,18 +107,24 @@ curl -X POST "https://api.dataforseo.com/v3/dataforseo_labs/google/bulk_keyword_
 ## Python template (full workflow)
 
 ```python
+import os
 import requests
 from requests.auth import HTTPBasicAuth
-import json
 
-AUTH = HTTPBasicAuth("your_api_login", "your_api_password")
+AUTH = HTTPBasicAuth(os.environ["DFS_LOGIN"], os.environ["DFS_PASSWORD"])
 BASE = "https://api.dataforseo.com/v3"
 LOC = 2616         # Poland
 LANG = "pl"
 
 def post(endpoint, payload):
     r = requests.post(f"{BASE}{endpoint}", auth=AUTH, json=[payload])
-    return r.json()
+    r.raise_for_status()
+    data = r.json()
+    # DataForSEO returns HTTP 200 even when the task failed — check task status
+    task = data["tasks"][0]
+    if task["status_code"] != 20000:
+        raise RuntimeError(f"DataForSEO task error {task['status_code']}: {task['status_message']}")
+    return data
 
 # Phase 1
 competitors = post(

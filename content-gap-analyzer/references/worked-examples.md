@@ -197,14 +197,14 @@ Same skill, same workflow, Polish market. Demonstrates that Darn produces native
 
 Loaded:
 - Target: faktura.app (5-osobowy SaaS, ICP: jednoosobowe DG, freelancerzy, mikrofirmy)
-- Default competitors: ifirma.pl, wfirma.pl, infakt.pl, fakturownia.pl  
+- Competitors: ifirma.pl, wfirma.pl, infakt.pl
 - Market: PL (location 2616, lang pl)
 - Brand voice: zwięzły, bez korpo-mowy, "ty" nie "Pan/Pani"
 - Goal: leady (free trial signups)
 - Budget cap: $3
 
-Confirming scope: Use ifirma.pl, wfirma.pl, infakt.pl as you specified 
-(skipping fakturownia.pl since not in your prompt). Budget will be ~$1.50.
+Confirming scope: Use ifirma.pl, wfirma.pl, infakt.pl as you specified. 
+Budget will be ~$1.50.
 Proceed? (yes/no)
 
 [User: yes]
@@ -311,4 +311,4 @@ Total cost: $0.38 of $1.50 budget.
 - Final deliverable is a real file path the user can download
 - **Output language matches market language** — Polish analysis produces Polish briefs, English analysis produces English briefs. Claude doesn't translate; it writes natively in the target language.
 
-**Note on costs shown above:** Numbers in these examples ($0.30, $2.40, etc.) are illustrative — real costs depend on keyword counts returned, limit parameters, and batch sizes. Always show actual DataForSEO `cost` field from API responses, don't reuse these example figures.
+**Note on costs shown above:** Numbers in these examples ($0.30, $0.75, etc.) are illustrative — real costs depend on keyword counts returned, limit parameters, and batch sizes. Always show actual DataForSEO `cost` field from API responses, don't reuse these example figures.

@@ -1,7 +1,7 @@
 {
   "skill_name": "content-gap-analyzer",
   "brand": "Darn",
-  "version": "3.2.3",
+  "version": "3.3.0",
   "description": "20 eval queries for testing trigger accuracy. Mix of should-trigger (10 Domain Mode + 7 Topic Mode) and should-not-trigger (3). Use to verify description quality after any frontmatter edit.",
   "queries": [
     {
@@ -125,7 +125,10 @@
   "scoring_notes": {
     "true_positive_rate_target": 0.95,
     "false_positive_rate_target": 0.05,
-    "trigger_count": 41,
-    "languages": ["en", "pl"]
+    "trigger_count": 46,
+    "languages": [
+      "en",
+      "pl"
+    ]
   }
 }

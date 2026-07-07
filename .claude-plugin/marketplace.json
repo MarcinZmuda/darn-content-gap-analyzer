@@ -1,0 +1,23 @@
+{
+  "name": "darn-content-gap-analyzer",
+  "owner": {
+    "name": "Marcin Żmuda",
+    "url": "https://marcinzmuda.com"
+  },
+  "metadata": {
+    "description": "Darn — content gap analysis skill for Claude (DataForSEO edition)",
+    "version": "3.3.0"
+  },
+  "plugins": [
+    {
+      "name": "content-gap-analyzer",
+      "source": "./",
+      "description": "Content gap analysis via DataForSEO MCP: Domain Mode (site vs competitors, 5-dimensional gap analysis) and Topic Mode (content plan from a seed keyword). Multi-language, 200+ markets.",
+      "version": "3.3.0",
+      "author": { "name": "Marcin Żmuda", "url": "https://marcinzmuda.com" },
+      "license": "MIT",
+      "category": "seo",
+      "keywords": ["seo", "content-gap", "keyword-research", "dataforseo"]
+    }
+  ]
+}

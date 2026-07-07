@@ -28,13 +28,13 @@ Confirm and proceed:
 Pull top 15 organic results for the seed keyword with AI Overview detection:
 
 ```
-serp_google_organic_live_advanced:
+serp_organic_live_advanced:
   keyword: [seed]
   location_code: [market]
   language_code: [lang]
   device: "desktop"
   depth: 20
-  people_also_ask_click_depth: 4
+  people_also_ask_click_depth: 2
 ```
 
 ### Extract
@@ -60,28 +60,30 @@ Store the top 15 URLs as the "page universe" — these are the pages whose keywo
 For each of the top 15 URLs, pull **all keywords that specific URL ranks for** (not the whole domain — the specific page):
 
 ```
-dataforseo_labs_google_ranked_keywords_live:
+dataforseo_labs_google_ranked_keywords:
   target: [exact URL from Phase T1]
   location_code: [market]
   language_code: [lang]
   load_rank_absolute: true
   limit: 500
   filters: [
-    ["ranked_serp_element.serp_item.rank_group", "<=", 30]
+    ["ranked_serp_element.serp_item.rank_group", "<=", 30],
+    "and",
+    ["keyword_data.keyword_info.search_volume", ">=", 50]
   ]
   order_by: ["keyword_data.keyword_info.search_volume,desc"]
 ```
 
-**Important parameter note:** Use `target: URL` (not domain). DataForSEO detects URL-level targets automatically when given a full URL.
+**Important parameter note:** Use `target: URL` (not domain) — the **full URL including protocol**, exactly as returned in Phase T1. DataForSEO detects URL-level targets automatically when given a full URL. Filtering volume ≥ 50 **in the API call** (not after) keeps responses small and cheap.
 
 **Cost:** ~$0.02 per URL × 15 URLs = ~$0.30.
 
 **Storage:** For each URL store a list of `{keyword, volume, position, intent, cpc, serp_features}` tuples.
 
-### Early filter during extraction (saves bandwidth)
+### Filters already applied in the API call
 
-- Skip keywords with volume < 50 (low-value, noise)
-- Skip keywords where the URL ranks > 30 (too far to be a strong signal of topic authority)
+- Volume < 50 excluded (low-value noise) — via `search_volume >= 50` filter
+- Positions > 30 excluded (too far to signal topic authority) — via `rank_group <= 30` filter
 
 After Phase T2, you should have **15 URL-to-keyword maps**, typically 50-200 keywords per URL → 1000-3000 total (pre-dedupe).
 
@@ -109,12 +111,15 @@ gsc.search_analytics(
 
 ### Cross-match every keyword from Phase T2 universe against GSC data
 
+Use the threshold table in `gsc-integration.md` (authoritative — same for both modes):
+
 | GSC result | Label |
 |---|---|
 | Not in GSC | `new_topic` — truly new content opportunity |
 | Position 1-10, impressions ≥ 100 | `already_ranking` — drop from plan |
 | Position 11-50 | `refresh` — update existing URL (URL captured) |
 | Position 51-100 | `weak_presence` — major rework if worth it |
+| In GSC, impressions < 100 | `marginal` — treat as normal new topic |
 
 ### Output at end of T2.5
 
@@ -150,13 +155,14 @@ Raw extraction returns everything including branded, navigational, local, and pu
 
 **Tier 1 — High-confidence article topics** (typically 60-70% of filtered results):
 
-Criteria (all must match):
+Criteria (all three must match — `topic-mode-filtering.md` is the authoritative definition):
 
 - Intent: `informational` (from DataForSEO `main_intent`)
 - AND one of:
   - Question-based pattern (starts with: `jak`, `ile`, `czy`, `co`, `kiedy`, `gdzie`, `dlaczego`, `how`, `what`, `why`, `when`, `where`, `which`)
   - Or long-tail (≥4 words)
   - Or SERP dominated by blog/guide format (from Phase T1 item analysis)
+- AND volume ≥ 100/mo OR co-occurrence ≥ 3 (appears in 3+ of the top-15 URL footprints)
 
 Examples: "ile trwa rozwód", "rozwód z orzeczeniem winy jak przebiega", "co się dzieje z kredytem po rozwodzie"
 
@@ -196,7 +202,7 @@ For detailed filter logic, brand detection rules, and edge cases, see `topic-mod
 For all filtered keywords from Phase T3, run bulk KD:
 
 ```
-dataforseo_labs_google_bulk_keyword_difficulty_live:
+dataforseo_labs_bulk_keyword_difficulty:
   keywords: [list of filtered keywords, up to 1000]
   location_code: [market]
   language_code: [lang]
@@ -211,7 +217,7 @@ Attach KD score to each keyword. Used in Phase 6 (cluster winnability scoring).
 For the top 20-30 keywords (by volume × tier) from Phase T3-T4, pull SERP Advanced to detect AI Overviews, featured snippets, PAA, and format winners:
 
 ```
-serp_google_organic_live_advanced:
+serp_organic_live_advanced:
   keyword: [head keyword]
   location_code: [market]
   language_code: [lang]

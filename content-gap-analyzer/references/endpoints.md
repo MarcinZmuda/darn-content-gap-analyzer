@@ -1,29 +1,27 @@
 # DataForSEO endpoints reference
 
-Every endpoint the workflow uses, with exact parameters and typical costs. Polish defaults shown — swap codes for other markets.
+Every endpoint the workflow uses, with exact parameters and typical costs. Polish defaults shown — swap codes for other markets. **This file is the single source of truth for per-call costs** — phase overviews elsewhere reference these numbers.
+
+## Tool naming note
+
+Tool names below match the **official DataForSEO MCP server** (`mcp.dataforseo.com`): no `_live` suffix, and SERP is exposed as `serp_organic_live_advanced`. Other MCP server builds (e.g. the `dataforseo-mcp-server` npm package) may name tools slightly differently — if a call fails, list available tools and match by the endpoint part of the name.
+
+## Target normalization (do this before every call)
+
+- **Domain-level targets** (`competitors_domain`, `domain_intersection`, domain-mode `ranked_keywords`): pass the bare domain — strip `https://`, trailing slash, and usually `www.` (`https://faktura.app/` → `faktura.app`).
+- **URL-level targets** (Topic Mode `ranked_keywords`): pass the **full URL including protocol**, exactly as returned by the SERP call.
+
+Getting this wrong returns empty results or API errors that look like "no gaps found".
 
 ## Locations and languages
 
-| Country | `location_code` | `language_code` |
-|---|---|---|
-| Poland | 2616 | `pl` |
-| United States | 2840 | `en` |
-| United Kingdom | 2826 | `en` |
-| Germany | 2276 | `de` |
-| France | 2250 | `fr` |
-| Spain | 2724 | `es` |
-| Italy | 2380 | `it` |
-| Netherlands | 2528 | `nl` |
-| Czechia | 2203 | `cs` |
-| Ukraine | 2804 | `uk` |
-
-Full list: `dataforseo_labs_locations_and_languages`.
+See the codes table in `market-specifics.md` (single source of truth — 17 markets). Full list: [DataForSEO locations endpoint](https://docs.dataforseo.com/v3/serp/google/locations/).
 
 ---
 
 ## Phase 1 — Competitor discovery
 
-### `dataforseo_labs_google_competitors_domain_live`
+### `dataforseo_labs_google_competitors_domain`
 
 ```
 target: "example.pl"
@@ -42,7 +40,7 @@ order_by: ["intersections,desc"]
 
 ## Phase 2 — Keyword gap (CORE)
 
-### `dataforseo_labs_google_domain_intersection_live`
+### `dataforseo_labs_google_domain_intersection`
 
 **Gap-mode semantics (CRITICAL):** when `intersections: false`, the API returns keywords where **target1 ranks but target2 doesn't**. Counterintuitive, easy to get wrong.
 
@@ -77,20 +75,20 @@ order_by: ["first_domain_serp_element.etv,desc"]
 
 **Strategy:** Run once per competitor (swap target1 each time, keep target2 as your domain). Merge, dedupe. Keyword in 2+ competitors' gap lists = stronger signal.
 
-**Optional second pass for partial gaps** (your domain ranks weakly — position 21-100):
+**Optional second pass for partial gaps** (your domain ranks weakly — position 11-100). Keeps the same target convention as gap mode (`target1` = competitor, `target2` = you):
 
 ```
-target1: "your-domain.pl"
-target2: "competitor.pl"
+target1: "competitor.pl"           # competitor — ranks top 10
+target2: "your-domain.pl"          # you — rank 11-100 (weak)
 intersections: true                # where BOTH rank
 filters: [
-  ["first_domain_serp_element.rank_group", ">=", 21],
+  ["first_domain_serp_element.rank_group", "<=", 10],
   "and",
-  ["first_domain_serp_element.rank_group", "<=", 100],
+  ["second_domain_serp_element.rank_group", ">=", 11],
   "and",
-  ["second_domain_serp_element.rank_group", "<=", 10]
+  ["second_domain_serp_element.rank_group", "<=", 100]
 ]
-order_by: ["second_domain_serp_element.etv,desc"]
+order_by: ["first_domain_serp_element.etv,desc"]
 ```
 
 Reveals "weak position" gaps where refresh/optimize could push to top 10 (easy wins).
@@ -99,7 +97,7 @@ Reveals "weak position" gaps where refresh/optimize could push to top 10 (easy w
 
 ## Phase 3 — Cluster expansion
 
-### `dataforseo_labs_google_keyword_suggestions_live`
+### `dataforseo_labs_google_keyword_suggestions`
 
 ```
 keyword: "head term"
@@ -114,7 +112,7 @@ order_by: ["keyword_data.keyword_info.search_volume,desc"]
 
 **Cost:** ~$0.02 per call.
 
-### `dataforseo_labs_google_related_keywords_live`
+### `dataforseo_labs_google_related_keywords`
 
 ```
 keyword: "head term"
@@ -127,7 +125,7 @@ limit: 200
 
 **Cost:** ~$0.03 at depth 2.
 
-### `dataforseo_labs_google_keyword_ideas_live`
+### `dataforseo_labs_google_keyword_ideas`
 
 ```
 keywords: ["seed1", "seed2", "seed3"]
@@ -143,7 +141,7 @@ limit: 100
 
 ## Phase 4 — SERP deep inspection
 
-### `serp_google_organic_live_advanced`
+### `serp_organic_live_advanced`
 
 ```
 keyword: "head term"
@@ -152,10 +150,10 @@ language_code: "pl"
 device: "desktop"
 os: "windows"
 depth: 20
-people_also_ask_click_depth: 4
+people_also_ask_click_depth: 2
 ```
 
-**Cost:** ~$0.002 per call.
+**Cost:** ~$0.002 per call base. **PAA click depth adds a charge per expansion level** (roughly one extra SERP-page cost per click level), so `people_also_ask_click_depth: 2` can double-to-triple the per-call cost. Keep at 2 by default; raise to 3-4 only when FAQ harvesting for briefs justifies it and budget allows.
 
 **Output:** complete SERP with `items[]` (every result with type), `item_types[]`. For `type == "ai_overview"`: `text` (AIO content), `references[]` (cited domains/URLs). For `type == "people_also_ask"`: `items[]` with question and answer.
 
@@ -172,7 +170,7 @@ if aio:
 
 ## Phase 5 — Bulk Keyword Difficulty
 
-### `dataforseo_labs_google_bulk_keyword_difficulty_live`
+### `dataforseo_labs_bulk_keyword_difficulty`
 
 ```
 keywords: ["kw1", "kw2", ..., "kw1000"]
@@ -188,7 +186,7 @@ language_code: "pl"
 
 Unlike Domain Mode (which compares domains), Topic Mode extracts every keyword that a specific **URL** ranks for. This is the mechanism that turns "top 15 pages for keyword X" into "complete content landscape around topic X".
 
-### `dataforseo_labs_google_ranked_keywords_live` — URL mode
+### `dataforseo_labs_google_ranked_keywords` — URL mode
 
 ```
 target: "https://example.pl/specific-article-url"   # FULL URL, not domain
@@ -232,7 +230,7 @@ top_urls = phase_t1_serp_results[:15]  # top 15 URLs from SERP
 
 url_keyword_maps = {}
 for url in top_urls:
-    result = ranked_keywords_live(target=url, ...)
+    result = ranked_keywords(target=url, ...)
     url_keyword_maps[url] = [
         {
             "keyword": item.keyword,
@@ -264,7 +262,7 @@ Domain-level `ranked_keywords` returns all keywords the domain ranks for across 
 
 Used in SKILL.md Phase 6 (cluster scoring) to identify pages ranking 11-30 that can be pushed to top 10 with refresh/optimization. Cheapest ROI in the whole workflow.
 
-### `dataforseo_labs_google_ranked_keywords_live`
+### `dataforseo_labs_google_ranked_keywords`
 
 ```
 target: "your-domain.pl"

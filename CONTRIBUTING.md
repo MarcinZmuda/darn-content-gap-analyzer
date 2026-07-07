@@ -25,7 +25,7 @@ The skill defaults to Polish market (`location_code: 2616`). PRs for other marke
 - Local publisher patterns that inflate "gap" numbers without being real competitors
 - Any market-specific rank tracking quirks
 
-Add a section under `## Market defaults` in `SKILL.md` and create `references/market-profiles/COUNTRY.md` with specifics.
+Add your market's section to `references/market-specifics.md` (location codes + aggregator/noise domains, following the existing per-market format).
 
 ### Information-gain prompt templates
 

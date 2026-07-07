@@ -1,0 +1,14 @@
+{
+  "name": "content-gap-analyzer",
+  "version": "3.3.0",
+  "description": "Darn — production-grade content gap analysis using DataForSEO MCP. Domain Mode (your site vs competitors) and Topic Mode (content plan from a seed keyword), multi-language (200+ markets).",
+  "author": {
+    "name": "Marcin Żmuda",
+    "url": "https://marcinzmuda.com"
+  },
+  "homepage": "https://github.com/MarcinZmuda/darn-content-gap-analyzer",
+  "repository": "https://github.com/MarcinZmuda/darn-content-gap-analyzer",
+  "license": "MIT",
+  "keywords": ["seo", "content-gap", "keyword-research", "dataforseo", "content-planning"],
+  "skills": ["./content-gap-analyzer"]
+}
