@@ -11,10 +11,14 @@ Goal: group keywords answered by same content piece (or same tight cluster).
 `include_serp_info` on Domain Intersection and Keyword Suggestions returns SERP per keyword. Compute overlap:
 
 ```python
+def top10_organic(kw):
+    organic = [i for i in kw.serp_info.items if i.type == "organic"]
+    return {i.url for i in sorted(organic, key=lambda i: i.rank_group)[:10]}
+
 def serp_overlap(kw_a, kw_b):
-    urls_a = {item.url for item in kw_a.serp_info.items if item.type == "organic"}[:10]
-    urls_b = {item.url for item in kw_b.serp_info.items if item.type == "organic"}[:10]
-    return len(urls_a & urls_b) / 10
+    urls_a, urls_b = top10_organic(kw_a), top10_organic(kw_b)
+    denom = min(len(urls_a), len(urls_b))
+    return len(urls_a & urls_b) / denom if denom else 0.0
 
 # Cluster keywords where overlap >= 0.5
 ```
@@ -107,9 +111,9 @@ DataForSEO returns `main_intent` and `foreign_intent[]` — use directly.
 | 1 | Very hard: avg KD >75, locked down by giants, unwinnable without unique moat |
 
 **Authority estimation without paid backlink tools:**
-- `site:domain.com` count → indexed page volume
+- `site:domain.com` count → rough indexed-page volume (directional only — Google's estimate is unreliable)
 - Brand recognition (household name in niche?)
-- Free backlink tool spot-check (Ubersuggest, OpenLinkProfiler)
+- Free backlink tool spot-check (Ahrefs free Webmaster Tools, Moz Link Explorer free tier, Ubersuggest)
 - Domain age (whois)
 
 ### Axis 4 — Funnel Coverage Need
@@ -132,11 +136,18 @@ priority = demand × value × winnability × (1 + funnel_need / 10)
 
 Range: 1 to 187.5 with funnel multiplier. Most clusters land 15–100.
 
-**Bonuses (+10 each, cap total +30):**
-- Cluster hits 3+ gap dimensions
-- Strong info-gain angle identified
-- AIO visible + target has distinctive angle (= AI citation candidate)
-- Includes transactional queries
+**Bonuses (cap total +30). This table is the single source of truth — SKILL.md and mode workflows reference it:**
+
+| Bonus | Domain Mode | Topic Mode |
+|---|---|---|
+| Cluster hits 3+ gap dimensions | +10 | — |
+| Strong info-gain angle identified | +10 | +10 |
+| AIO visible + distinctive angle (AI citation candidate) | +10 | +10 |
+| Includes transactional queries | +10 | +10 |
+| Co-occurrence: keyword in 3–5 of top-15 URL footprints | — | +5 |
+| Co-occurrence: keyword in 6+ of top-15 URL footprints | — | +10 |
+| Tier 1 cluster | — | +10 |
+| Tier 2 cluster | — | +5 |
 
 Sort descending. Top 10–20 = roadmap.
 
@@ -157,7 +168,7 @@ Before finalizing, look at top 10 sorted list:
 
 Split top 20 for content team:
 
-1. **Easy wins (refresh / optimize)** — target ranks 11–30 already. 2–6 weeks ROI. Pull candidates from `dataforseo_labs_google_ranked_keywords_live` (positions 11–30 filter).
+1. **Easy wins (refresh / optimize)** — target ranks 11–30 already. 2–6 weeks ROI. Pull candidates from `dataforseo_labs_google_ranked_keywords` (positions 11–30 filter).
 
 2. **Content gaps to fill (new pages)** — no existing target coverage; competitor has 1 winning page. Build equivalent or better. 1–2 months to rank.
 

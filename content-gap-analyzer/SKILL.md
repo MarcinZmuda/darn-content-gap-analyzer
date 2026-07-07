@@ -2,17 +2,11 @@
 name: content-gap-analyzer
 description: Run professional content gap analysis using DataForSEO MCP. Multi-language — works in any market DataForSEO supports (200+), with Polish, English, and mixed-language analyses as first-class use cases. Two modes auto-detected: Domain Mode compares your domain vs competitors (5-dimensional gap analysis, funnel mapping, info-gain angles); Topic Mode builds a content plan from top pages ranking for a seed keyword (filters article-worthy topics into 3 tiers, clusters into roadmap). Optional GSC cross-check splits findings into new/refresh/already-ranking. Produces prioritized roadmap with real volumes, KD, funnel mapping, info-gain angles, and 12-week calendar. Use this skill whenever the user mentions content gap, keyword gap, competitor content analysis, topic landscape, content roadmap, what to write about, jakie tematy pokryć, luki contentowe, plan contentu — even if they don't explicitly say "content gap analysis".
 license: MIT
-allowed-tools:
-  - web_search
-  - str_replace
-  - create_file
-  - view
-  - bash_tool
 metadata:
   author: Marcin Żmuda
   author-url: "https://marcinzmuda.com"
   brand: "Darn"
-  version: "3.2.3"
+  version: "3.3.0"
   repository: "https://github.com/MarcinZmuda/darn-content-gap-analyzer"
   requires:
     claude: ">=4.0"
@@ -37,6 +31,9 @@ metadata:
     - topic-landscape
     - content-planning
   triggers:
+    # NOTE: this list documents intended trigger phrases for contributors and evals.
+    # Actual skill matching is driven ONLY by the `description` field above —
+    # editing this list has no runtime effect; edit `description` instead.
     # Brand name (language-agnostic)
     - "Darn"
     - "run Darn"
@@ -106,7 +103,7 @@ User provides their domain + competitor domains. Darn runs Domain Intersection t
 Use when: established site, clear competitors, want to find what to publish to catch up / overtake.
 
 ### Topic Mode — "build content plan from a keyword"
-User provides a single seed keyword or topic (e.g., "rozwód", "email marketing automation", "plant-based protein"). Darn pulls the top 15 pages ranking for that keyword, extracts their full ranked-keywords footprint, filters article-worthy topics, clusters them, and produces a content plan. Typical cost: **$0.35-0.80 per analysis**.
+User provides a single seed keyword or topic (e.g., "rozwód", "email marketing automation", "plant-based protein"). Darn pulls the top 15 pages ranking for that keyword, extracts their full ranked-keywords footprint, filters article-worthy topics, clusters them, and produces a content plan. Typical cost: **$0.40-1.50 per analysis** (~$0.35-0.80 for a standard single keyword).
 
 Use when: pre-launch site, new topic cluster, freelancer/agency scoping a niche, affiliate/content-site research, deciding whether a topic is worth entering.
 
@@ -265,12 +262,12 @@ Quick phase overview:
    | **Funnel coverage need** (1-5) | Gap vs competitors' funnel distribution (from `funnel-analysis.md`) | Gap in topic landscape itself — which funnel stages are underserved in the top 15 pages (e.g., 12 Awareness articles, 0 Decision pages → Decision = 5) |
 
 3. **Compute priority** = Demand × Value × Winnability × (1 + FunnelNeed/10)
-4. **Bonuses (+10 each, cap +30):**
-   - (Domain Mode) Cluster hits 3+ gap dimensions
-   - (Topic Mode) Keyword appears in 3+ URL footprints from Phase T2 (co-occurrence = validated demand)
-   - Strong info-gain angle available (both modes)
-   - AIO visible + distinctive angle identified (both modes)
-   - Cluster includes transactional queries (both modes)
+4. **Bonuses (cap +30)** — full table in `references/prioritization.md` (single source of truth). Summary:
+   - (Domain Mode) Cluster hits 3+ gap dimensions = +10
+   - (Topic Mode) Co-occurrence: keyword in 3–5 URL footprints = +5; in 6+ = +10 (validated demand)
+   - Strong info-gain angle available = +10 (both modes)
+   - AIO visible + distinctive angle identified = +10 (both modes)
+   - Cluster includes transactional queries = +10 (both modes)
    - (Topic Mode only) Tier 1 cluster = +10; Tier 2 = +5; Tier 3 = +0
 
 5. **Sort descending** — top 10–20 clusters = roadmap
@@ -319,7 +316,7 @@ Report structure adjusts per mode. Both use `references/report-template.md` as t
 8. Pillar + supporting architecture recommendation (if enough volume in cluster)
 9. Methodology + cost breakdown
 
-Save full roadmap as `.xlsx` to `/mnt/user-data/outputs/`.
+Save full roadmap as `.xlsx` to the client's output location: `/mnt/user-data/outputs/` on claude.ai; the current working directory (or a user-specified path) in Claude Code / Desktop.
 
 ## Validation Checkpoints
 
@@ -398,6 +395,7 @@ Always confirm cost estimate with user before first paid call. Show running tota
 - **Flag when competitor selection is shaky.** If competitors share <100 keywords with target, say so explicitly — the whole analysis is softer.
 - **State project-context limitations.** If user skipped ICP or didn't provide competitors — note which parts of the analysis suffered and which recommendations are generic vs. tailored.
 - **Flag business-model mismatches.** If two "competitors" are SMB ($50/month) and Enterprise ($50k/year), gap keywords from the enterprise competitor aren't realistic targets — note this.
+- **Labs data is not live.** Domain Intersection, Ranked Keywords, and competitor data come from DataForSEO's periodically refreshed database, not live SERPs — positions can lag reality by weeks. This is the main source of false-positive "gaps" (you rank, the database doesn't know yet). The GSC cross-check (Phase D2.5/T2.5) or a live SERP spot-check catches these.
 - **Don't overpromise traffic.** ETV is a ceiling based on ranking + CTR curves, not a forecast. State it as "maximum theoretical traffic if we rank top 3" not "expected traffic."
 
 ## Troubleshooting — common issues
@@ -449,6 +447,8 @@ Read `references/troubleshooting.md` when something unexpected happens.
 ---
 
 ## Changelog
+
+**v3.3.0 (2026-07-07)** — Audit fixes: MCP tool names aligned with official DataForSEO server, phase costs unified, scoring bonuses consolidated (single source: prioritization.md), Tier 1 criteria unified, GSC thresholds unified, target normalization rules, PAA click depth default lowered to 2, install paths fixed, plugin manifest added.
 
 **v3.2.3 (2026-04-20)** — Initial public release
 

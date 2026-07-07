@@ -157,7 +157,7 @@ After tier classification, calculate **co-occurrence** = how many of the top 15 
 - **Co-occurrence 3-5:** validated demand (multiple topic authorities cover this)
 - **Co-occurrence 6+:** core topic signal (everyone covers this → essential)
 
-**Use co-occurrence as bonus in Phase 6 scoring:**
+**Use co-occurrence as bonus in Phase 6 scoring** (full bonus table in `prioritization.md` — authoritative):
 - +5 priority for co-occurrence 3-5
 - +10 priority for co-occurrence 6+
 

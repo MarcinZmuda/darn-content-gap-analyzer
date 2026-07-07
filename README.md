@@ -1,7 +1,7 @@
 # Darn — Content Gap Analyzer
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Skill version](https://img.shields.io/badge/skill-v3.2.3-blue)](./CHANGELOG.md)
+[![Skill version](https://img.shields.io/badge/skill-v3.3.0-blue)](./CHANGELOG.md)
 [![DataForSEO](https://img.shields.io/badge/DataForSEO-MCP-green)](https://dataforseo.com/apis)
 
 **Darn** — production-grade content gap analysis as a Claude Skill. Uses the DataForSEO MCP server to return real search volumes, keyword difficulty, SERP features including AI Overview detection, and automatic keyword gap detection — not guesses from training data.
@@ -82,8 +82,13 @@ The script copies the skill to `~/.claude/skills/content-gap-analyzer` and print
 
 **Option B — manual git clone:**
 
+The skill lives in the `content-gap-analyzer/` subfolder of this repo — clone to a temp location and copy the subfolder (cloning the repo root directly into `~/.claude/skills/` would nest SKILL.md one level too deep and the skill wouldn't be detected):
+
 ```bash
-git clone https://github.com/MarcinZmuda/darn-content-gap-analyzer.git ~/.claude/skills/content-gap-analyzer
+git clone --depth 1 https://github.com/MarcinZmuda/darn-content-gap-analyzer.git /tmp/darn
+mkdir -p ~/.claude/skills
+cp -r /tmp/darn/content-gap-analyzer ~/.claude/skills/content-gap-analyzer
+rm -rf /tmp/darn
 ```
 
 **Option C — Claude Code plugin marketplace:**
@@ -153,7 +158,7 @@ Run content gap analysis on the standard competitor set
 | Standard keyword | 15 | ~1,200 | $0.40-0.80 |
 | Broad keyword | 15-20 | ~2,500 | $0.60-1.50 |
 
-Topic Mode is ~20× cheaper than Domain Mode — you can run 10+ Topic Mode analyses per day on trivial budget. The skill always confirms cost with user before first paid call and shows running total per phase.
+Topic Mode is typically ~3-5× cheaper than Domain Mode (and ~20× cheaper than enterprise-scale Domain Mode runs) — you can run 10+ Topic Mode analyses per day on trivial budget. The skill always confirms cost with user before first paid call and shows running total per phase.
 
 ## Structure
 
@@ -162,6 +167,7 @@ darn-content-gap-analyzer/
 ├── .claude-plugin/
 │   └── marketplace.json                # Plugin manifest (version, skills, MCP deps)
 ├── README.md
+├── AUDIT.md                            # Full code & pipeline audit
 ├── CHANGELOG.md                        # Keep-a-Changelog, semver
 ├── CONTRIBUTING.md
 ├── LICENSE                             # MIT
@@ -169,6 +175,10 @@ darn-content-gap-analyzer/
 ├── install.sh                          # One-command install to ~/.claude/skills/
 ├── evals/
 │   └── test-queries.json               # 20 trigger accuracy eval queries
+├── .github/workflows/
+│   └── validate.yml                    # CI: version/spec/consistency checks
+├── scripts/
+│   └── validate.sh                     # Local runner for the same checks
 └── content-gap-analyzer/
     ├── SKILL.md                        # 470 lines — mode detection + shared Phase 6-8
     └── references/
@@ -191,7 +201,7 @@ darn-content-gap-analyzer/
         └── api-templates.md            # curl/Python fallback (no MCP)
 ```
 
-Total: ~4000 lines across 17 reference files + 470-line SKILL.md skeleton. Anthropic-spec compliant (SKILL.md under 500 lines, description under 1024 chars, `allowed-tools` declared).
+Total: ~4000 lines across 17 reference files + ~460-line SKILL.md skeleton. Anthropic-spec compliant (SKILL.md under 500 lines, description under 1024 chars).
 
 ## For developers
 
@@ -199,9 +209,9 @@ Total: ~4000 lines across 17 reference files + 470-line SKILL.md skeleton. Anthr
 
 The repo includes `evals/test-queries.json` — 20 queries (17 should-trigger × 2 modes + 3 should-not-trigger). Use these to verify description quality after any frontmatter edit. Format follows Anthropic skill-creator eval pattern.
 
-**Technical scoring:**
+**Code and pipeline audit:**
 
-Darn v3.2.3 scores ~88/100 on technical construction benchmarks (Anthropic skill specification compliance + top-tier skill repo patterns). Full audit in CHANGELOG.
+A full audit of the codebase and analysis pipeline (bugs found and fixed, consistency rules, optimization backlog) lives in [AUDIT.md](./AUDIT.md).
 
 **Contributing to structure:**
 
@@ -230,4 +240,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Bug reports and PRs are especially wel
 
 ## Changelog
 
-See [CHANGELOG.md](./CHANGELOG.md). Current version: **v3.1.0**.
+See [CHANGELOG.md](./CHANGELOG.md). Current version: **v3.3.0**.

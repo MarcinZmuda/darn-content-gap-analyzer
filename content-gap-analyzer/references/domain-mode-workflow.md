@@ -2,7 +2,7 @@
 
 Domain Mode is the original Darn workflow for comparing a target domain against competitors to find content gap opportunities. Use when user has both a domain and competitor domains.
 
-**Phases D0 through D5** are Domain Mode specific. They converge with Topic Mode at shared Phase 6 (clustering and scoring). See `../SKILL.md` for Phase 0 (mode detection) and Phase 6-8 (shared delivery).
+**Phases D0 through D5** are Domain Mode specific. Per-call costs quoted below are approximate — `endpoints.md` is the single source of truth for costs. They converge with Topic Mode at shared Phase 6 (clustering and scoring). See `../SKILL.md` for Phase 0 (mode detection) and Phase 6-8 (shared delivery).
 
 ---
 
@@ -30,6 +30,8 @@ Offer to store project context in memory for future chats — makes subsequent a
 
 ### 5. Confirm scope in one turn before moving to Phase D1
 
+**Normalize domains first:** strip `https://`, trailing slash, and usually `www.` from target and competitor domains before any API call (`https://faktura.app/` → `faktura.app`). Labs endpoints expect bare domains — unnormalized input returns empty results that look like "no gaps". See `endpoints.md`.
+
 - Target domain
 - Competitors (default from context, can override per analysis)
 - Market (`location_code` + `language_code` — default from context)
@@ -43,12 +45,12 @@ Offer to store project context in memory for future chats — makes subsequent a
 
 ---
 
-## Phase D1 — Competitor discovery and validation (5–10 min, ~$0.50)
+## Phase D1 — Competitor discovery and validation (5–10 min, ~$0.15)
 
 If competitors weren't supplied or context-supplied, discover via:
 
 ```
-dataforseo_labs_google_competitors_domain_live:
+dataforseo_labs_google_competitors_domain:
   target: target_domain
   location_code: 2616         # adapt per market
   language_code: "pl"
@@ -63,7 +65,7 @@ Confirm 3–5 competitors with user before Phase D2.
 
 ---
 
-## Phase D2 — Keyword gap detection (10–15 min, ~$2–5)
+## Phase D2 — Keyword gap detection (10–15 min, ~$0.10–0.20)
 
 Core Domain Mode operation. Run Domain Intersection per competitor in gap mode.
 
@@ -79,7 +81,7 @@ Per DataForSEO docs, when `intersections: false`, the API returns keywords where
 ### Call template
 
 ```
-dataforseo_labs_google_domain_intersection_live:
+dataforseo_labs_google_domain_intersection:
   target1: competitor_domain      # competitor — has rankings
   target2: your_domain            # you — finding gaps for
   location_code: 2616
@@ -101,7 +103,7 @@ Run once per competitor (swap `target1` each time, `target2` stays as your domai
 
 ### Partial gaps (optional second pass)
 
-For keywords where target ranks but weakly (e.g., position 21-100): a separate pass with `intersections: true` and filters `target1.rank_group <= 10 AND target2.rank_group >= 11 AND target2.rank_group <= 100` reveals those. Optional second pass — budget permitting.
+For keywords where target ranks but weakly (position 11-100): a separate pass with `intersections: true`, same target convention as gap mode (`target1` = competitor, `target2` = you), filters `first_domain_serp_element.rank_group <= 10 AND second_domain_serp_element.rank_group >= 11 AND second_domain_serp_element.rank_group <= 100`. See `endpoints.md` Phase 2 for the exact template. Optional second pass — budget permitting.
 
 ---
 
@@ -129,7 +131,7 @@ gsc.search_analytics(
 
 ### Cross-match with gap keywords from Phase D2
 
-For each keyword in the gap list, look up in GSC data:
+For each keyword in the gap list, look up in GSC data (threshold table below mirrors `gsc-integration.md` — that file is authoritative):
 
 | GSC result | Label | Roadmap action |
 |---|---|---|
@@ -147,29 +149,29 @@ See `gsc-integration.md` for GSC MCP setup, troubleshooting, and privacy notes.
 
 ---
 
-## Phase D3 — Cluster expansion (15–30 min, ~$3–8)
+## Phase D3 — Cluster expansion (15–30 min, ~$0.75)
 
 For top 20–30 gap keywords, expand semantic universe via:
 
-- `dataforseo_labs_google_keyword_suggestions_live` (terms containing seed)
-- `dataforseo_labs_google_related_keywords_live` (semantic neighborhood, depth: 2)
+- `dataforseo_labs_google_keyword_suggestions` (terms containing seed)
+- `dataforseo_labs_google_related_keywords` (semantic neighborhood, depth: 2)
 
 See `endpoints.md` for exact parameters.
 
 ---
 
-## Phase D4 — SERP deep inspection with AI Overview (20–30 min, ~$1–3)
+## Phase D4 — SERP deep inspection with AI Overview (20–30 min, ~$0.20)
 
 For top 30 cluster head terms:
 
 ```
-serp_google_organic_live_advanced:
+serp_organic_live_advanced:
   keyword: "head term"
   location_code: 2616
   language_code: "pl"
   device: "desktop"
   depth: 20
-  people_also_ask_click_depth: 4
+  people_also_ask_click_depth: 2
 ```
 
 **AI Overview detection requires `depth: 20` or higher.** Shallower depth omits AI Overview items. If you need AIO data specifically, don't cut depth below 20 even for cost savings. AIO presence itself costs no extra — it's returned in the standard SERP response when depth is sufficient.
@@ -183,10 +185,10 @@ Parse for:
 
 ---
 
-## Phase D5 — Bulk Keyword Difficulty (5 min, ~$0.50 for 1000 kw)
+## Phase D5 — Bulk Keyword Difficulty (5 min, ~$0.01 for 1000 kw)
 
 ```
-dataforseo_labs_google_bulk_keyword_difficulty_live:
+dataforseo_labs_bulk_keyword_difficulty:
   keywords: [up to 1000 keywords]
   location_code: 2616
   language_code: "pl"

@@ -9,6 +9,7 @@ So the setup path depends on which Claude client you use.
 1. DataForSEO account with API access enabled
 2. **API credentials** from [API Access tab](https://app.dataforseo.com/api-access) (NOT your dashboard login — look for "API Access" specifically; format: `login / password`)
 3. Sufficient API credits ($1 free on signup, $50 minimum first deposit for production)
+4. **Set a daily spending limit** in the DataForSEO dashboard before connecting anything — it's the first line of defense against runaway costs or a leaked credential/proxy URL
 
 ## Which path for which client?
 
@@ -96,7 +97,7 @@ Open a new chat and ask:
 
 > "Check if DataForSEO is connected and list 3 available tools."
 
-Claude should confirm and list tools like `dataforseo_labs_google_domain_intersection_live`, `serp_google_organic_live_advanced`, `dataforseo_labs_google_keyword_suggestions_live`.
+Claude should confirm and list tools like `dataforseo_labs_google_domain_intersection`, `serp_organic_live_advanced`, `dataforseo_labs_google_keyword_suggestions` (names per the official MCP server; other server builds may name them slightly differently).
 
 ## Troubleshooting
 
